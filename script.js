@@ -101,7 +101,7 @@
   function render() {
     list.replaceChildren();
     document.getElementById("empty").hidden = expenses.length > 0 || !storageReadable;
-    for (const item of expenses) {
+    for (const [index, item] of expenses.entries()) {
       const row = document.createElement("li");
       row.className = "expense";
       const heading = document.createElement("div");
@@ -123,9 +123,33 @@
         comment.textContent = item.comment;
         row.append(comment);
       }
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "expense-delete";
+      deleteButton.textContent = "Удалить";
+      deleteButton.setAttribute("aria-label", `Удалить трату: ${money(item.amount)}, ${item.category}, ${date.textContent}`);
+      deleteButton.addEventListener("click", () => deleteExpense(index));
+      row.append(deleteButton);
       list.append(row);
     }
     renderTotal();
+  }
+
+  function deleteExpense(index) {
+    if (!storageReadable) return;
+    const next = expenses.filter((_, itemIndex) => itemIndex !== index);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      setStatus("Не удалось удалить трату. Проверьте доступ к хранилищу браузера, затем попробуйте ещё раз.", true);
+      return;
+    }
+    expenses = next;
+    render();
+    setStatus("Трата удалена.");
+    const buttons = list.querySelectorAll(".expense-delete");
+    const nextFocus = buttons[Math.min(index, buttons.length - 1)] || amountInput;
+    nextFocus.focus();
   }
 
   form.addEventListener("submit", (event) => {
