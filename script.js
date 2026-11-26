@@ -1,0 +1,152 @@
+"use strict";
+
+(() => {
+  const STORAGE_KEY = "rashody.expenses.v1";
+  const categories = ["Еда", "Транспорт", "Дом", "Другое"];
+  const form = document.getElementById("expense-form");
+  const amountInput = document.getElementById("amount");
+  const categoryInput = document.getElementById("category");
+  const dateInput = document.getElementById("date");
+  const commentInput = document.getElementById("comment");
+  const status = document.getElementById("form-status");
+  const list = document.getElementById("expense-list");
+  let expenses = [];
+  let storageReadable = true;
+
+  function localDate(date = new Date()) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  }
+
+  function validDate(value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const [year, month, day] = value.split("-").map(Number);
+    const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+    const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    return year >= 1 && month >= 1 && month <= 12 && day >= 1 && day <= days[month - 1];
+  }
+
+  function money(amount) {
+    return `${String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} ₸`;
+  }
+
+  function parseAmount(value) {
+    const trimmed = value.trim();
+    if (!/^(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(trimmed)) return null;
+    const amount = Number(trimmed.replace(/[ \u00a0\u202f]/g, ""));
+    return Number.isSafeInteger(amount) && amount > 0 ? amount : null;
+  }
+
+  function monthlyTotal(month, items = expenses) {
+    return items.reduce((total, item) => item.date.slice(0, 7) === month ? total + item.amount : total, 0);
+  }
+
+  function setStatus(message, failure = false) {
+    status.textContent = message;
+    status.classList.toggle("failure", failure);
+  }
+
+  function setError(input, message) {
+    document.getElementById(`${input.id}-error`).textContent = message;
+    input.setAttribute("aria-invalid", message ? "true" : "false");
+  }
+
+  function loadExpenses() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === null) return;
+      const parsed = JSON.parse(saved);
+      if (!Array.isArray(parsed)) throw new Error("Неверный список");
+      const totals = new Map();
+      for (const item of parsed) {
+        if (!item || !Number.isSafeInteger(item.amount) || item.amount <= 0 ||
+            !categories.includes(item.category) || !validDate(item.date) || typeof item.comment !== "string") {
+          throw new Error("Неверная запись");
+        }
+        const month = item.date.slice(0, 7);
+        const total = (totals.get(month) || 0) + item.amount;
+        if (!Number.isSafeInteger(total)) throw new Error("Слишком большой итог");
+        totals.set(month, total);
+      }
+      expenses = parsed;
+    } catch {
+      storageReadable = false;
+      setStatus("Не удалось прочитать сохранённые траты. Проверьте доступ к данным браузера и перезагрузите страницу.", true);
+    }
+  }
+
+  function renderTotal() {
+    const now = new Date();
+    document.getElementById("month-label").textContent = `За ${new Intl.DateTimeFormat("ru-RU", { month: "long", year: "numeric" }).format(now)}`;
+    document.getElementById("total").textContent = money(monthlyTotal(localDate(now).slice(0, 7)));
+  }
+
+  function render() {
+    list.replaceChildren();
+    document.getElementById("empty").hidden = expenses.length > 0 || !storageReadable;
+    for (const item of expenses) {
+      const row = document.createElement("li");
+      row.className = "expense";
+      const heading = document.createElement("div");
+      heading.className = "expense-heading";
+      const amount = document.createElement("p");
+      amount.className = "expense-amount";
+      amount.textContent = money(item.amount);
+      const date = document.createElement("time");
+      date.dateTime = item.date;
+      date.textContent = item.date.split("-").reverse().join(".");
+      heading.append(amount, date);
+      const category = document.createElement("p");
+      category.className = "expense-category";
+      category.textContent = item.category;
+      row.append(heading, category);
+      if (item.comment) {
+        const comment = document.createElement("p");
+        comment.className = "expense-comment";
+        comment.textContent = item.comment;
+        row.append(comment);
+      }
+      list.append(row);
+    }
+    renderTotal();
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const amount = parseAmount(amountInput.value);
+    setError(amountInput, amount === null ? "Введите положительную целую сумму, например 5 000, в безопасном диапазоне." : "");
+    setError(dateInput, validDate(dateInput.value) ? "" : "Выберите корректную дату.");
+    setError(categoryInput, categories.includes(categoryInput.value) ? "" : "Выберите категорию.");
+    const invalid = form.querySelector('[aria-invalid="true"]');
+    if (invalid) {
+      invalid.focus();
+      return;
+    }
+    if (!storageReadable) return;
+    if (!Number.isSafeInteger(monthlyTotal(dateInput.value.slice(0, 7)) + amount)) {
+      setError(amountInput, "Сумма слишком велика: итог месяца выходит за безопасный диапазон.");
+      amountInput.focus();
+      return;
+    }
+    const next = [{ amount, category: categoryInput.value, date: dateInput.value, comment: commentInput.value.trim() }, ...expenses];
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      setStatus("Не удалось сохранить трату. Проверьте свободное место и доступ к хранилищу браузера, затем попробуйте ещё раз.", true);
+      return;
+    }
+    expenses = next;
+    amountInput.value = "";
+    commentInput.value = "";
+    render();
+    setStatus("Трата добавлена.");
+    amountInput.focus();
+  });
+
+  dateInput.value = localDate();
+  loadExpenses();
+  render();
+  // Обновляем месяц и при возвращении на вкладку, и если страница открыта ночью.
+  window.addEventListener("focus", renderTotal);
+  document.addEventListener("visibilitychange", renderTotal);
+  setInterval(renderTotal, 60_000);
+})();
