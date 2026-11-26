@@ -76,8 +76,26 @@
 
   function renderTotal() {
     const now = new Date();
+    const month = localDate(now).slice(0, 7);
     document.getElementById("month-label").textContent = `За ${new Intl.DateTimeFormat("ru-RU", { month: "long", year: "numeric" }).format(now)}`;
-    document.getElementById("total").textContent = money(monthlyTotal(localDate(now).slice(0, 7)));
+    document.getElementById("total").textContent = money(monthlyTotal(month));
+    const totals = new Map(categories.map((category) => [category, 0]));
+    for (const item of expenses) {
+      if (item.date.slice(0, 7) === month) {
+        totals.set(item.category, totals.get(item.category) + item.amount);
+      }
+    }
+    const categoryTotals = document.getElementById("category-totals");
+    categoryTotals.replaceChildren();
+    for (const [category, total] of totals) {
+      const row = document.createElement("div");
+      const label = document.createElement("dt");
+      label.textContent = category;
+      const amount = document.createElement("dd");
+      amount.textContent = money(total);
+      row.append(label, amount);
+      categoryTotals.append(row);
+    }
   }
 
   function render() {
