@@ -10,6 +10,8 @@
   const commentInput = document.getElementById("comment");
   const status = document.getElementById("form-status");
   const list = document.getElementById("expense-list");
+  const deleteDialog = document.getElementById("delete-dialog");
+  let pendingExpense = null;
   let expenses = [];
   let storageReadable = true;
 
@@ -128,12 +130,25 @@
       deleteButton.className = "expense-delete";
       deleteButton.textContent = "Удалить";
       deleteButton.setAttribute("aria-label", `Удалить трату: ${money(item.amount)}, ${item.category}, ${date.textContent}`);
-      deleteButton.addEventListener("click", () => deleteExpense(index));
+      deleteButton.addEventListener("click", () => {
+        if (!storageReadable || deleteDialog.open) return;
+        pendingExpense = item;
+        deleteDialog.returnValue = "cancel";
+        deleteDialog.showModal();
+      });
       row.append(deleteButton);
       list.append(row);
     }
     renderTotal();
   }
+
+  deleteDialog.addEventListener("close", () => {
+    const item = pendingExpense;
+    pendingExpense = null;
+    if (deleteDialog.returnValue !== "delete" || item === null) return;
+    const index = expenses.indexOf(item);
+    if (index !== -1) deleteExpense(index);
+  });
 
   function deleteExpense(index) {
     if (!storageReadable) return;
