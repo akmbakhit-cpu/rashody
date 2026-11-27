@@ -216,6 +216,19 @@
     document.getElementById("report-summary").hidden = !storageReadable;
     document.getElementById("report-error").hidden = storageReadable;
     document.getElementById("report-total").textContent = storageReadable ? money(spent) : "";
+    const previousDate = new Date(now.getTime());
+    previousDate.setDate(1);
+    previousDate.setMonth(previousDate.getMonth() - 1);
+    const previousMonth = localDate(previousDate).slice(0, 7);
+    const previousSpent = monthlyTotal(previousMonth);
+    const difference = spent - previousSpent;
+    document.getElementById("report-comparison").hidden = !storageReadable;
+    document.getElementById("report-previous-month").textContent = new Intl.DateTimeFormat("ru-RU", { month: "long", year: "numeric" }).format(previousDate);
+    document.getElementById("report-previous-total").textContent = storageReadable ? money(previousSpent) : "";
+    document.getElementById("report-previous-empty").hidden = !storageReadable || previousSpent > 0;
+    document.getElementById("report-difference").textContent = !storageReadable ? "" : difference === 0
+      ? "Столько же, сколько в прошлом месяце"
+      : `На ${money(Math.abs(difference))} ${difference > 0 ? "больше" : "меньше"} прошлого месяца`;
     const limits = Object.values(budgets[month] || {});
     const budgetTotal = limits.reduce((sum, limit) => sum + limit, 0);
     document.getElementById("budget-total").textContent = limits.length ? money(budgetTotal) : "Лимиты не заданы";

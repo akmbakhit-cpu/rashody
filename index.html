@@ -80,6 +80,15 @@
           <p id="report-empty" class="intro">Нет трат за месяц</p>
         </div>
       </section>
+      <section id="report-comparison" class="category-summary" aria-labelledby="report-previous-title" aria-live="polite">
+        <h3 id="report-previous-title">Прошлый месяц</h3>
+        <p id="report-previous-month" class="intro"></p>
+        <dl class="category-totals">
+          <div><dt>Всего</dt><dd id="report-previous-total"></dd></div>
+        </dl>
+        <p id="report-previous-empty" class="intro" hidden>За прошлый месяц нет трат в списке</p>
+        <p id="report-difference" class="status"></p>
+      </section>
     </section>
 
     <section class="card expenses" aria-labelledby="list-title">
