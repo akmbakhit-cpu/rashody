@@ -212,6 +212,10 @@
     document.getElementById("month-label").textContent = `За ${new Intl.DateTimeFormat("ru-RU", { month: "long", year: "numeric" }).format(now)}`;
     const spent = monthlyTotal(month);
     document.getElementById("total").textContent = money(spent);
+    document.getElementById("report-month").textContent = new Intl.DateTimeFormat("ru-RU", { month: "long", year: "numeric" }).format(now);
+    document.getElementById("report-summary").hidden = !storageReadable;
+    document.getElementById("report-error").hidden = storageReadable;
+    document.getElementById("report-total").textContent = storageReadable ? money(spent) : "";
     const limits = Object.values(budgets[month] || {});
     const budgetTotal = limits.reduce((sum, limit) => sum + limit, 0);
     document.getElementById("budget-total").textContent = limits.length ? money(budgetTotal) : "Лимиты не заданы";

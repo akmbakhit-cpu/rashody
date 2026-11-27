@@ -66,6 +66,15 @@
       <div id="budget-forms" class="budget-forms"></div>
     </section>
 
+    <section class="card" aria-labelledby="report-title">
+      <h2 id="report-title">Отчёт за месяц</h2>
+      <p id="report-month" class="intro"></p>
+      <p id="report-error" class="status failure" role="status" hidden>Отчёт недоступен: не удалось прочитать траты</p>
+      <dl id="report-summary" class="category-totals" aria-live="polite">
+        <div><dt>Всего</dt><dd id="report-total">0 ₸</dd></div>
+      </dl>
+    </section>
+
     <section class="card expenses" aria-labelledby="list-title">
       <div class="summary">
         <h2 id="list-title">Все траты</h2>
