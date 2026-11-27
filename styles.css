@@ -50,6 +50,8 @@ button:disabled { opacity: .6; cursor: not-allowed; }
 .category-totals dt { color: #59675f; overflow-wrap: anywhere; }
 .category-totals dd { margin: 0; text-align: right; font-weight: 600; overflow-wrap: anywhere; }
 .budget-stats { margin-bottom: 14px; }
+.budget-warning { color: #a62a27; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.budget-warning:not(:empty) { margin-bottom: 14px; }
 .empty { text-align: center; padding: 34px 0 12px; color: #59675f; }
 ul { list-style: none; margin: 20px 0 0; padding: 0; }
 ul:empty { margin: 0; }

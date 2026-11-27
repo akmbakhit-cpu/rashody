@@ -84,6 +84,10 @@
         row.append(label, value);
         stats.append(row);
       }
+      const warning = document.createElement("p");
+      warning.id = `budget-warning-${index}`;
+      warning.className = "budget-warning";
+      warning.setAttribute("aria-live", "polite");
       const label = document.createElement("label");
       label.htmlFor = `budget-${index}`;
       label.textContent = "Лимит, ₸";
@@ -104,7 +108,7 @@
       button.type = "submit";
       button.textContent = "Сохранить";
       button.disabled = !budgetsReadable;
-      limitForm.append(heading, savedLimit, stats, label, input, error, button);
+      limitForm.append(heading, savedLimit, stats, warning, label, input, error, button);
       limitForm.addEventListener("submit", (event) => {
         event.preventDefault();
         // Ввод старого месяца нельзя сохранить в новый даже до срабатывания таймера.
@@ -206,7 +210,15 @@
     renderBudget(now);
     const month = localDate(now).slice(0, 7);
     document.getElementById("month-label").textContent = `За ${new Intl.DateTimeFormat("ru-RU", { month: "long", year: "numeric" }).format(now)}`;
-    document.getElementById("total").textContent = money(monthlyTotal(month));
+    const spent = monthlyTotal(month);
+    document.getElementById("total").textContent = money(spent);
+    const limits = Object.values(budgets[month] || {});
+    const budgetTotal = limits.reduce((sum, limit) => sum + limit, 0);
+    document.getElementById("budget-total").textContent = limits.length ? money(budgetTotal) : "Лимиты не заданы";
+    document.getElementById("budget-total-spent").textContent = money(spent);
+    document.getElementById("budget-total-remaining").textContent = limits.length ? money(budgetTotal - spent) : "Лимиты не заданы";
+    document.getElementById("budget-incomplete").textContent = limits.length > 0 && limits.length < categories.length ? "Лимиты заданы не для всех категорий" : "";
+    document.getElementById("budget-total-warning").textContent = limits.length && spent > budgetTotal ? `Перерасход: ${money(spent - budgetTotal)}` : "";
     const totals = new Map(categories.map((category) => [category, 0]));
     for (const item of expenses) {
       if (item.date.slice(0, 7) === month) {
@@ -220,6 +232,7 @@
       const limit = (budgets[month] || {})[category];
       document.getElementById(`budget-spent-${index}`).textContent = money(total);
       document.getElementById(`budget-remaining-${index}`).textContent = limit === undefined ? "Лимит не задан" : money(limit - total);
+      document.getElementById(`budget-warning-${index}`).textContent = limit !== undefined && total > limit ? `Перерасход: ${money(total - limit)}` : "";
       const row = document.createElement("div");
       const label = document.createElement("dt");
       label.textContent = category;
