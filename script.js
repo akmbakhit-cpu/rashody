@@ -312,6 +312,7 @@
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    if (!status.classList.contains("failure")) setStatus("");
     const amount = parseAmount(amountInput.value);
     setError(amountInput, amount === null ? "Введите положительную целую сумму, например 5 000, в безопасном диапазоне." : "");
     setError(dateInput, validDate(dateInput.value) ? "" : "Выберите корректную дату.");
