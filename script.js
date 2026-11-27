@@ -2,6 +2,7 @@
 
 (() => {
   const STORAGE_KEY = "rashody.expenses.v1";
+  const BUDGET_KEY = "rashody.budgets.v1";
   const categories = ["Еда", "Транспорт", "Дом", "Другое"];
   const form = document.getElementById("expense-form");
   const amountInput = document.getElementById("amount");
@@ -14,6 +15,117 @@
   let pendingExpense = null;
   let expenses = [];
   let storageReadable = true;
+  let budgets = {};
+  let budgetsReadable = true;
+  let budgetMonth = "";
+  const budgetForms = document.getElementById("budget-forms");
+  const budgetStatus = document.getElementById("budget-status");
+
+  function setBudgetStatus(message, failure = false) {
+    budgetStatus.textContent = message;
+    budgetStatus.classList.toggle("failure", failure);
+  }
+
+  function loadBudgets() {
+    try {
+      const saved = localStorage.getItem(BUDGET_KEY);
+      if (saved === null) return;
+      const parsed = JSON.parse(saved);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Неверные бюджеты");
+      for (const [month, limits] of Object.entries(parsed)) {
+        if (!validDate(`${month}-01`) || !limits || typeof limits !== "object" || Array.isArray(limits)) {
+          throw new Error("Неверный месяц бюджета");
+        }
+        let total = 0;
+        for (const [category, limit] of Object.entries(limits)) {
+          if (!categories.includes(category) || !Number.isSafeInteger(limit) || limit <= 0) {
+            throw new Error("Неверный лимит");
+          }
+          total += limit;
+          if (!Number.isSafeInteger(total)) throw new Error("Слишком большая сумма лимитов");
+        }
+      }
+      budgets = parsed;
+    } catch {
+      budgetsReadable = false;
+      setBudgetStatus("Не удалось прочитать сохранённые лимиты. Сохранение заблокировано. Проверьте доступ к данным браузера и перезагрузите страницу.", true);
+    }
+  }
+
+  function renderBudget(now = new Date()) {
+    const month = localDate(now).slice(0, 7);
+    if (month === budgetMonth) return;
+    budgetMonth = month;
+    document.getElementById("budget-month").textContent = `На ${new Intl.DateTimeFormat("ru-RU", { month: "long", year: "numeric" }).format(now)}`;
+    if (budgetsReadable) setBudgetStatus("");
+    budgetForms.replaceChildren();
+    categories.forEach((category, index) => {
+      const limitForm = document.createElement("form");
+      limitForm.className = "budget-form";
+      limitForm.noValidate = true;
+      const heading = document.createElement("h3");
+      heading.id = `budget-category-${index}`;
+      heading.textContent = category;
+      limitForm.setAttribute("aria-labelledby", heading.id);
+      const savedLimit = document.createElement("p");
+      savedLimit.className = "budget-limit";
+      savedLimit.setAttribute("aria-live", "polite");
+      const limit = (budgets[month] || {})[category];
+      savedLimit.textContent = limit === undefined ? "Лимит не задан" : `Лимит: ${money(limit)}`;
+      const label = document.createElement("label");
+      label.htmlFor = `budget-${index}`;
+      label.textContent = "Лимит, ₸";
+      const input = document.createElement("input");
+      input.id = label.htmlFor;
+      input.type = "text";
+      input.inputMode = "numeric";
+      input.required = true;
+      input.placeholder = "15 000";
+      input.value = limit === undefined ? "" : money(limit).replace(" ₸", "");
+      input.disabled = !budgetsReadable;
+      const error = document.createElement("p");
+      error.id = `${input.id}-error`;
+      error.className = "error";
+      error.setAttribute("aria-live", "polite");
+      input.setAttribute("aria-describedby", error.id);
+      const button = document.createElement("button");
+      button.type = "submit";
+      button.textContent = "Сохранить";
+      button.disabled = !budgetsReadable;
+      limitForm.append(heading, savedLimit, label, input, error, button);
+      limitForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        // Ввод старого месяца нельзя сохранить в новый даже до срабатывания таймера.
+        renderTotal();
+        if (budgetMonth !== month || !budgetsReadable) return;
+        setBudgetStatus("");
+        const amount = parseAmount(input.value);
+        setError(input, amount === null ? "Введите положительный целый лимит, например 15 000, в безопасном диапазоне." : "");
+        if (amount === null) {
+          input.focus();
+          return;
+        }
+        const limits = { ...(budgets[month] || {}), [category]: amount };
+        if (!Number.isSafeInteger(Object.values(limits).reduce((sum, value) => sum + value, 0))) {
+          setError(input, "Сумма лимитов слишком велика. Уменьшите лимит.");
+          input.focus();
+          return;
+        }
+        const next = { ...budgets, [month]: limits };
+        try {
+          localStorage.setItem(BUDGET_KEY, JSON.stringify(next));
+        } catch {
+          setBudgetStatus("Не удалось сохранить лимит. Прежний лимит остаётся в силе. Проверьте доступ к хранилищу и попробуйте ещё раз.", true);
+          return;
+        }
+        budgets = next;
+        savedLimit.textContent = `Лимит: ${money(amount)}`;
+        input.value = money(amount).replace(" ₸", "");
+        setBudgetStatus(`Лимит «${category}» сохранён.`);
+      });
+      budgetForms.append(limitForm);
+    });
+  }
 
   function localDate(date = new Date()) {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -78,6 +190,7 @@
 
   function renderTotal() {
     const now = new Date();
+    renderBudget(now);
     const month = localDate(now).slice(0, 7);
     document.getElementById("month-label").textContent = `За ${new Intl.DateTimeFormat("ru-RU", { month: "long", year: "numeric" }).format(now)}`;
     document.getElementById("total").textContent = money(monthlyTotal(month));
@@ -201,6 +314,7 @@
 
   dateInput.value = localDate();
   loadExpenses();
+  loadBudgets();
   render();
   // Обновляем месяц и при возвращении на вкладку, и если страница открыта ночью.
   window.addEventListener("focus", renderTotal);
