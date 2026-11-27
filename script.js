@@ -72,6 +72,18 @@
       savedLimit.setAttribute("aria-live", "polite");
       const limit = (budgets[month] || {})[category];
       savedLimit.textContent = limit === undefined ? "Лимит не задан" : `Лимит: ${money(limit)}`;
+      const stats = document.createElement("dl");
+      stats.className = "category-totals budget-stats";
+      stats.setAttribute("aria-live", "polite");
+      for (const name of ["Потрачено", "Осталось"]) {
+        const row = document.createElement("div");
+        const label = document.createElement("dt");
+        label.textContent = name;
+        const value = document.createElement("dd");
+        value.id = `budget-${name === "Потрачено" ? "spent" : "remaining"}-${index}`;
+        row.append(label, value);
+        stats.append(row);
+      }
       const label = document.createElement("label");
       label.htmlFor = `budget-${index}`;
       label.textContent = "Лимит, ₸";
@@ -92,7 +104,7 @@
       button.type = "submit";
       button.textContent = "Сохранить";
       button.disabled = !budgetsReadable;
-      limitForm.append(heading, savedLimit, label, input, error, button);
+      limitForm.append(heading, savedLimit, stats, label, input, error, button);
       limitForm.addEventListener("submit", (event) => {
         event.preventDefault();
         // Ввод старого месяца нельзя сохранить в новый даже до срабатывания таймера.
@@ -121,6 +133,7 @@
         budgets = next;
         savedLimit.textContent = `Лимит: ${money(amount)}`;
         input.value = money(amount).replace(" ₸", "");
+        renderTotal();
         setBudgetStatus(`Лимит «${category}» сохранён.`);
       });
       budgetForms.append(limitForm);
@@ -203,6 +216,10 @@
     const categoryTotals = document.getElementById("category-totals");
     categoryTotals.replaceChildren();
     for (const [category, total] of totals) {
+      const index = categories.indexOf(category);
+      const limit = (budgets[month] || {})[category];
+      document.getElementById(`budget-spent-${index}`).textContent = money(total);
+      document.getElementById(`budget-remaining-${index}`).textContent = limit === undefined ? "Лимит не задан" : money(limit - total);
       const row = document.createElement("div");
       const label = document.createElement("dt");
       label.textContent = category;
