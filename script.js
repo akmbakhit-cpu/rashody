@@ -229,6 +229,24 @@
         totals.set(item.category, totals.get(item.category) + item.amount);
       }
     }
+    const reportCategories = document.getElementById("report-categories");
+    reportCategories.replaceChildren();
+    document.getElementById("report-category-summary").hidden = !storageReadable;
+    const topCategories = storageReadable ? [...totals]
+      .filter(([, total]) => total > 0)
+      .sort(([categoryA, totalA], [categoryB, totalB]) =>
+        totalB - totalA || categories.indexOf(categoryA) - categories.indexOf(categoryB))
+      .slice(0, 3) : [];
+    document.getElementById("report-empty").hidden = topCategories.length > 0;
+    for (const [category, total] of topCategories) {
+      const row = document.createElement("div");
+      const label = document.createElement("dt");
+      label.textContent = category;
+      const amount = document.createElement("dd");
+      amount.textContent = money(total);
+      row.append(label, amount);
+      reportCategories.append(row);
+    }
     const categoryTotals = document.getElementById("category-totals");
     categoryTotals.replaceChildren();
     for (const [category, total] of totals) {
