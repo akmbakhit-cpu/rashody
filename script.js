@@ -20,6 +20,39 @@
   let budgetMonth = "";
   const budgetForms = document.getElementById("budget-forms");
   const budgetStatus = document.getElementById("budget-status");
+  const copyReportButton = document.getElementById("copy-report");
+  const reportCopyStatus = document.getElementById("report-copy-status");
+  const reportCopyFallback = document.getElementById("report-copy-fallback");
+  const reportCopyText = document.getElementById("report-copy-text");
+  let reportText = "";
+  let copyingReport = false;
+
+  copyReportButton.addEventListener("click", async () => {
+    renderTotal();
+    if (!storageReadable || copyingReport) return;
+    const text = reportText;
+    copyingReport = true;
+    copyReportButton.disabled = true;
+    reportCopyStatus.textContent = "";
+    reportCopyStatus.classList.remove("failure");
+    reportCopyFallback.hidden = true;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (reportText === text) reportCopyStatus.textContent = "Отчёт скопирован";
+    } catch {
+      if (reportText === text) {
+        reportCopyStatus.textContent = "Не удалось скопировать. Выделите и скопируйте текст ниже";
+        reportCopyStatus.classList.add("failure");
+        reportCopyText.value = text;
+        reportCopyFallback.hidden = false;
+        reportCopyText.focus();
+        reportCopyText.select();
+      }
+    } finally {
+      copyingReport = false;
+      copyReportButton.disabled = !storageReadable;
+    }
+  });
 
   function setBudgetStatus(message, failure = false) {
     budgetStatus.textContent = message;
@@ -260,6 +293,25 @@
       row.append(label, amount);
       reportCategories.append(row);
     }
+    const nextReportText = storageReadable ? [
+      `Отчёт за ${document.getElementById("report-month").textContent}`,
+      `Всего: ${money(spent)}`,
+      "Самые затратные категории:",
+      ...(topCategories.length
+        ? topCategories.map(([category, total], index) => `${index + 1}. ${category} — ${money(total)}`)
+        : ["Нет трат за месяц"]),
+      `Прошлый месяц: ${document.getElementById("report-previous-month").textContent} — ${money(previousSpent)}`,
+      ...(previousSpent === 0 ? ["За прошлый месяц нет трат в списке"] : []),
+      document.getElementById("report-difference").textContent
+    ].join("\n") : "";
+    if (reportText !== nextReportText) {
+      reportText = nextReportText;
+      reportCopyStatus.textContent = "";
+      reportCopyStatus.classList.remove("failure");
+      reportCopyFallback.hidden = true;
+      reportCopyText.value = "";
+    }
+    copyReportButton.disabled = !storageReadable || copyingReport;
     const categoryTotals = document.getElementById("category-totals");
     categoryTotals.replaceChildren();
     for (const [category, total] of totals) {

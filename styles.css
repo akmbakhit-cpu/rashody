@@ -23,6 +23,8 @@ label span { font-weight: 400; color: #59675f; }
 input, select, textarea, button { font: inherit; min-height: 48px; border-radius: 10px; }
 input, select, textarea { width: 100%; min-width: 0; max-width: 100%; border: 1px solid #aab8af; background: #fff; color: #202e2a; padding: 11px 12px; }
 textarea { resize: vertical; }
+#report-copy-fallback { margin-top: 12px; }
+#report-copy-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 3px solid #87bda0; outline-offset: 3px; }
 [aria-invalid="true"] { border-color: #ae302c; }
 .error { color: #a62a27; font-size: 13px; line-height: 1.45; }
