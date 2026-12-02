@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="bg-surface">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,15 +10,53 @@
   <style type="text/tailwindcss">
     @import "tailwindcss/theme.css" layer(theme);
     @import "tailwindcss/utilities.css" layer(utilities);
-    @theme { }
+    @theme {
+      --color-primary: #7c203a;
+      --color-on-primary: #ffffff;
+      --color-primary-hover: #65172e;
+      --color-primary-pressed: #521126;
+      --color-primary-container: #ffd9e1;
+      --color-on-primary-container: #421023;
+      --color-surface: #fff8f8;
+      --color-surface-container: #ffffff;
+      --color-surface-container-high: #f6e9ec;
+      --color-on-surface: #24191c;
+      --color-on-surface-variant: #554449;
+      --color-outline: #826a70;
+      --color-outline-variant: #dac5ca;
+      --color-error: #9c241f;
+      --color-on-error: #ffffff;
+      --color-error-container: #ffdad6;
+      --color-on-error-container: #410002;
+      --color-disabled-surface: #f0e2e6;
+      --color-on-disabled: #655158;
+
+      --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+      --text-display: clamp(28px, 6vw, 38px);
+      --text-headline: 20px;
+      --text-title: 16px;
+      --text-body: 16px;
+      --text-label: 13px;
+      --tracking-display: -.03em;
+      --tracking-label: .08em;
+
+      --radius-xs: 4px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 28px;
+      --shadow-level-1: 0 1px 2px rgb(36 25 28 / 16%), 0 1px 3px 1px rgb(36 25 28 / 8%);
+      --shadow-level-2: 0 1px 2px rgb(36 25 28 / 18%), 0 2px 6px 2px rgb(36 25 28 / 10%);
+      --shadow-level-3: 0 1px 3px rgb(36 25 28 / 20%), 0 4px 8px 3px rgb(36 25 28 / 12%);
+    }
   </style>
 </head>
 <body>
   <main>
-    <header>
-      <p class="eyebrow">Личные финансы</p>
-      <h1>Учёт расходов</h1>
-      <p class="intro">Записывайте траты — итог посчитается сам.</p>
+    <header class="mb-7 font-ui text-on-surface">
+      <p class="eyebrow text-label font-bold tracking-label text-primary uppercase">Личные финансы</p>
+      <h1 class="my-2 text-display font-bold tracking-display">Учёт расходов</h1>
+      <p class="intro text-body leading-normal text-on-surface-variant!">Записывайте траты — итог посчитается сам.</p>
     </header>
 
     <section class="card" aria-labelledby="form-title">
