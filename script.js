@@ -4,6 +4,16 @@
   const STORAGE_KEY = "rashody.expenses.v1";
   const BUDGET_KEY = "rashody.budgets.v1";
   const categories = ["Еда", "Транспорт", "Дом", "Другое"];
+  const tips = [
+    "Записывайте траты сразу после покупки.",
+    "Учитывайте даже мелкие покупки.",
+    "Задайте лимиты для основных категорий.",
+    "Раз в неделю сверяйте траты с чеками.",
+    "Сравнивайте расходы с прошлым месяцем."
+  ];
+  let tipIndex = 0;
+  const dailyTip = document.getElementById("daily-tip");
+  const nextTipButton = document.getElementById("next-tip");
   const form = document.getElementById("expense-form");
   const amountInput = document.getElementById("amount");
   const categoryInput = document.getElementById("category");
@@ -447,19 +457,22 @@
       greeting = "Добрый вечер";
     }
 
-    const tips = [
-      "Записывайте траты сразу после покупки.",
-      "Учитывайте даже мелкие покупки.",
-      "Задайте лимиты для основных категорий.",
-      "Раз в неделю сверяйте траты с чеками.",
-      "Сравнивайте расходы с прошлым месяцем."
-    ];
-    const tipIndex = Math.floor(Math.random() * tips.length);
+    tipIndex = Math.floor(Math.random() * tips.length);
 
     document.getElementById("greeting").textContent = greeting;
-    document.getElementById("daily-tip").textContent = tips[tipIndex];
+    dailyTip.textContent = tips[tipIndex];
   }
 
+  // Показывает следующий совет и возвращается к первому после последнего.
+  function showNextTip() {
+    tipIndex += 1;
+    if (tipIndex === tips.length) {
+      tipIndex = 0;
+    }
+    dailyTip.textContent = tips[tipIndex];
+  }
+
+  nextTipButton.addEventListener("click", showNextTip);
   showGreeting();
   dateInput.value = localDate();
   loadExpenses();
