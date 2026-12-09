@@ -119,31 +119,36 @@
     </section>
 
     <section class="card mb-4 min-w-0 rounded-lg border border-solid border-outline-variant bg-surface-container p-4 min-[521px]:mb-6 min-[521px]:p-6 lg:col-start-2 lg:row-start-3" aria-labelledby="report-title">
-      <h2 id="report-title">Отчёт за месяц</h2>
-      <p id="report-month" class="intro"></p>
-      <p id="report-error" class="status failure" role="status" hidden>Отчёт недоступен: не удалось прочитать траты</p>
-      <dl id="report-summary" class="category-totals" aria-live="polite">
-        <div><dt>Всего</dt><dd id="report-total">0 ₸</dd></div>
-      </dl>
-      <section id="report-category-summary" class="category-summary" aria-labelledby="report-category-title" aria-live="polite">
-        <h3 id="report-category-title">Самые затратные категории</h3>
-        <dl id="report-categories" class="category-totals"></dl>
-        <p id="report-empty" class="intro">Нет трат за месяц</p>
-      </section>
-      <section id="report-comparison" class="category-summary" aria-labelledby="report-previous-title" aria-live="polite">
-        <h3 id="report-previous-title">Прошлый месяц</h3>
-        <p id="report-previous-month" class="intro"></p>
-        <dl class="category-totals">
-          <div><dt>Всего</dt><dd id="report-previous-total"></dd></div>
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="report-title" class="m-0!">Отчёт за месяц</h2>
+        <button id="toggle-report" type="button" class="m-0! min-w-11 shrink-0 rounded-xl! bg-primary! px-4! py-2! text-on-primary! hover:bg-primary-hover! active:bg-primary-pressed! focus-visible:outline-primary! w-auto!" aria-expanded="true" aria-controls="report-content">Свернуть</button>
+      </div>
+      <div id="report-content" class="mt-4">
+        <p id="report-month" class="intro"></p>
+        <p id="report-error" class="status failure" role="status" hidden>Отчёт недоступен: не удалось прочитать траты</p>
+        <dl id="report-summary" class="category-totals" aria-live="polite">
+          <div><dt>Всего</dt><dd id="report-total">0 ₸</dd></div>
         </dl>
-        <p id="report-previous-empty" class="intro" hidden>За прошлый месяц нет трат в списке</p>
-        <p id="report-difference" class="status"></p>
-      </section>
-      <button id="copy-report" type="button" disabled>Скопировать отчёт</button>
-      <p id="report-copy-status" class="status" role="status"></p>
-      <div id="report-copy-fallback" hidden>
-        <label for="report-copy-text">Текст отчёта</label>
-        <textarea id="report-copy-text" rows="10" readonly aria-describedby="report-copy-status" spellcheck="false"></textarea>
+        <section id="report-category-summary" class="category-summary" aria-labelledby="report-category-title" aria-live="polite">
+          <h3 id="report-category-title">Самые затратные категории</h3>
+          <dl id="report-categories" class="category-totals"></dl>
+          <p id="report-empty" class="intro">Нет трат за месяц</p>
+        </section>
+        <section id="report-comparison" class="category-summary" aria-labelledby="report-previous-title" aria-live="polite">
+          <h3 id="report-previous-title">Прошлый месяц</h3>
+          <p id="report-previous-month" class="intro"></p>
+          <dl class="category-totals">
+            <div><dt>Всего</dt><dd id="report-previous-total"></dd></div>
+          </dl>
+          <p id="report-previous-empty" class="intro" hidden>За прошлый месяц нет трат в списке</p>
+          <p id="report-difference" class="status"></p>
+        </section>
+        <button id="copy-report" type="button" disabled>Скопировать отчёт</button>
+        <p id="report-copy-status" class="status" role="status"></p>
+        <div id="report-copy-fallback" hidden>
+          <label for="report-copy-text">Текст отчёта</label>
+          <textarea id="report-copy-text" rows="10" readonly aria-describedby="report-copy-status" spellcheck="false"></textarea>
+        </div>
       </div>
     </section>
 

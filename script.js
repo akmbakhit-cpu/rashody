@@ -30,12 +30,29 @@
   let budgetMonth = "";
   const budgetForms = document.getElementById("budget-forms");
   const budgetStatus = document.getElementById("budget-status");
+  const toggleReportButton = document.getElementById("toggle-report");
+  const reportContent = document.getElementById("report-content");
   const copyReportButton = document.getElementById("copy-report");
   const reportCopyStatus = document.getElementById("report-copy-status");
   const reportCopyFallback = document.getElementById("report-copy-fallback");
   const reportCopyText = document.getElementById("report-copy-text");
   let reportText = "";
   let copyingReport = false;
+
+  // Сворачивает или разворачивает содержимое отчёта.
+  function toggleMonthlyReport() {
+    if (reportContent.hidden) {
+      reportContent.hidden = false;
+      toggleReportButton.textContent = "Свернуть";
+      toggleReportButton.setAttribute("aria-expanded", "true");
+    } else {
+      reportContent.hidden = true;
+      toggleReportButton.textContent = "Развернуть";
+      toggleReportButton.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  toggleReportButton.addEventListener("click", toggleMonthlyReport);
 
   copyReportButton.addEventListener("click", async () => {
     renderTotal();
