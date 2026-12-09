@@ -434,6 +434,33 @@
     amountInput.focus();
   });
 
+  // Показывает приветствие по местному времени и выбирает случайный совет.
+  function showGreeting() {
+    const hour = new Date().getHours();
+    let greeting;
+
+    if (hour < 12) {
+      greeting = "Доброе утро";
+    } else if (hour < 18) {
+      greeting = "Добрый день";
+    } else {
+      greeting = "Добрый вечер";
+    }
+
+    const tips = [
+      "Записывайте траты сразу после покупки.",
+      "Учитывайте даже мелкие покупки.",
+      "Задайте лимиты для основных категорий.",
+      "Раз в неделю сверяйте траты с чеками.",
+      "Сравнивайте расходы с прошлым месяцем."
+    ];
+    const tipIndex = Math.floor(Math.random() * tips.length);
+
+    document.getElementById("greeting").textContent = greeting;
+    document.getElementById("daily-tip").textContent = tips[tipIndex];
+  }
+
+  showGreeting();
   dateInput.value = localDate();
   loadExpenses();
   loadBudgets();
