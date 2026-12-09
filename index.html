@@ -8,8 +8,9 @@
   <script src="script.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <style type="text/tailwindcss">
-    @import "tailwindcss/theme.css" layer(theme);
-    @import "tailwindcss/utilities.css" layer(utilities);
+    /* Комментарии в конце импортов отключают попытку Chrome загрузить встроенные стили Tailwind с диска. */
+    @import "tailwindcss/theme.css" layer(theme)/**/;
+    @import "tailwindcss/utilities.css" layer(utilities)/**/;
     @theme {
       --color-primary: #7c203a;
       --color-on-primary: #ffffff;
