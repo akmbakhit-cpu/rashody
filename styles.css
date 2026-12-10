@@ -10,8 +10,6 @@ body { margin: 0; }
 h2 { font-size: 20px; margin: 0 0 22px; }
 p { margin: 0; }
 .intro, footer { color: #59675f; line-height: 1.5; }
-.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-.field { min-width: 0; }
 label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
 label span { font-weight: 400; color: #59675f; }
 input, select, textarea, button { font: inherit; min-height: 48px; border-radius: 10px; }
@@ -74,7 +72,6 @@ dialog h2 { margin-bottom: 20px; }
 .dialog-actions button { flex: 1; min-width: 44px; margin-top: 0; padding: 12px; }
 [hidden] { display: none !important; }
 @media (max-width: 520px) {
-  .fields { grid-template-columns: 1fr; }
   .budget-forms { grid-template-columns: 1fr; }
   button { width: 100%; }
   .summary { flex-direction: column; }
