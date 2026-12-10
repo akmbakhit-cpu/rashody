@@ -138,10 +138,13 @@
       stats.setAttribute("aria-live", "polite");
       for (const name of ["Потрачено", "Осталось"]) {
         const row = document.createElement("div");
+        row.className = "grid-cols-[minmax(max-content,1fr)_minmax(0,2fr)]!";
         const label = document.createElement("dt");
         label.textContent = name;
         const value = document.createElement("dd");
-        value.id = `budget-${name === "Потрачено" ? "spent" : "remaining"}-${index}`;
+        const isSpent = name === "Потрачено";
+        label.classList.toggle("whitespace-nowrap", isSpent);
+        value.id = `budget-${isSpent ? "spent" : "remaining"}-${index}`;
         row.append(label, value);
         stats.append(row);
       }
