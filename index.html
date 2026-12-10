@@ -37,6 +37,10 @@
       --color-expense-delete: #a62a27;
       --color-expense-delete-border: #d8aaa8;
       --color-expense-delete-hover: #fff1f0;
+      --color-dialog-text: #202e2a;
+      --color-dialog-outline: #dce4dc;
+      --color-dialog-backdrop: rgb(0 0 0 / 40%);
+      --color-expense-total-hover: #194e36;
 
       --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
       --text-display: clamp(28px, 6vw, 38px);
@@ -192,11 +196,11 @@
     </section>
     <footer class="lg:col-span-2 lg:row-start-6">Данные хранятся только в этом браузере.</footer>
   </main>
-  <dialog id="delete-dialog" aria-labelledby="delete-title">
-    <h2 id="delete-title">Удалить?</h2>
-    <form method="dialog" class="dialog-actions">
-      <button value="cancel" autofocus>Отмена</button>
-      <button value="delete" class="expense-delete">Удалить</button>
+  <dialog id="delete-dialog" class="w-[calc(100%_-_32px)] max-w-[360px] rounded-lg border border-solid border-dialog-outline bg-surface-container p-6 text-dialog-text backdrop:bg-dialog-backdrop" aria-labelledby="delete-title">
+    <h2 id="delete-title" class="mb-4! text-headline!">Удалить?</h2>
+    <form method="dialog" class="grid grid-cols-2 gap-4">
+      <button value="cancel" class="mt-0! min-h-12 min-w-11 rounded-md! bg-expense-total! p-3! text-on-primary! hover:bg-expense-total-hover!" autofocus>Отмена</button>
+      <button value="delete" class="mt-0! min-h-12 min-w-11 rounded-md! border! border-solid! border-expense-delete-border! bg-surface-container! p-3! text-expense-delete! hover:bg-expense-delete-hover!">Удалить</button>
     </form>
   </dialog>
 </body>
