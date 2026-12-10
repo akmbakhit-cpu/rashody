@@ -31,6 +31,12 @@
       --color-on-error-container: #410002;
       --color-disabled-surface: #f0e2e6;
       --color-on-disabled: #655158;
+      --color-expense-secondary: #59675f;
+      --color-expense-total: #246447;
+      --color-expense-divider: #e4e9e4;
+      --color-expense-delete: #a62a27;
+      --color-expense-delete-border: #d8aaa8;
+      --color-expense-delete-hover: #fff1f0;
 
       --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
       --text-display: clamp(28px, 6vw, 38px);
@@ -38,6 +44,9 @@
       --text-title: 16px;
       --text-body: 16px;
       --text-label: 13px;
+      --text-expense-detail: 14px;
+      --text-expense-amount: 19px;
+      --text-expense-total-size: clamp(22px, 5vw, 30px);
       --tracking-display: -.03em;
       --tracking-label: .08em;
 
@@ -153,19 +162,19 @@
     </section>
 
     <section class="card mb-4 min-w-0 rounded-lg border border-solid border-outline-variant bg-surface-container p-4 min-[521px]:mb-6 min-[521px]:p-6 expenses lg:col-start-2 lg:row-start-4" aria-labelledby="list-title">
-      <div class="summary">
-        <h2 id="list-title">Все траты</h2>
-        <div class="total-box">
-          <p id="month-label"></p>
-          <p id="total" class="total" aria-live="polite">0 ₸</p>
+      <div class="summary flex flex-col items-start justify-between gap-4 min-[521px]:flex-row">
+        <h2 id="list-title" class="mb-0! text-headline!">Все траты</h2>
+        <div class="total-box w-full min-w-0 wrap-anywhere min-[521px]:w-auto min-[521px]:text-right">
+          <p id="month-label" class="text-label text-expense-secondary"></p>
+          <p id="total" class="total mt-1! text-expense-total-size font-bold text-expense-total" aria-live="polite">0 ₸</p>
         </div>
       </div>
-      <section class="category-summary" aria-labelledby="category-title">
-        <h3 id="category-title">По категориям</h3>
-        <dl id="category-totals" class="category-totals" aria-live="polite"></dl>
+      <section class="mt-6 border-t border-expense-divider pt-4" aria-labelledby="category-title">
+        <h3 id="category-title" class="m-0! mb-2! text-title">По категориям</h3>
+        <dl id="category-totals" class="m-0!" aria-live="polite"></dl>
       </section>
-      <p id="empty" class="empty">Пока нет трат</p>
-      <ul id="expense-list" aria-label="Сохранённые траты"></ul>
+      <p id="empty" class="empty pt-8 pb-4 text-center text-expense-secondary">Пока нет трат</p>
+      <ul id="expense-list" class="mt-6! list-none p-0! empty:mt-0!" aria-label="Сохранённые траты"></ul>
     </section>
     <section class="card mb-4 min-w-0 rounded-lg border border-solid border-outline-variant bg-surface-container p-4 min-[521px]:mb-6 min-[521px]:p-6 about lg:col-span-2 lg:row-start-5" aria-labelledby="about-title">
       <h2 id="about-title">О проекте</h2>

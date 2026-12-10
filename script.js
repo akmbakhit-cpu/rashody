@@ -352,43 +352,48 @@
         : limit === undefined ? "Лимит не задан" : money(limit - total);
       document.getElementById(`budget-warning-${index}`).textContent = storageReadable && limit !== undefined && total > limit ? `Перерасход: ${money(total - limit)}` : "";
       const row = document.createElement("div");
+      row.className = "grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-4 py-2";
       const label = document.createElement("dt");
+      label.className = "wrap-anywhere text-expense-secondary";
       label.textContent = category;
       const amount = document.createElement("dd");
+      amount.className = "m-0! text-right font-semibold wrap-anywhere";
       amount.textContent = storageReadable ? money(total) : "Нет данных";
       row.append(label, amount);
       categoryTotals.append(row);
     }
   }
 
+  // Выводит список сохранённых трат и обновляет итоги.
   function render() {
     list.replaceChildren();
     document.getElementById("empty").hidden = expenses.length > 0 || !storageReadable;
     for (const [index, item] of expenses.entries()) {
       const row = document.createElement("li");
-      row.className = "expense";
+      row.className = "expense border-t border-expense-divider py-4 last:pb-0";
       const heading = document.createElement("div");
-      heading.className = "expense-heading";
+      heading.className = "expense-heading flex items-baseline justify-between gap-4";
       const amount = document.createElement("p");
-      amount.className = "expense-amount";
+      amount.className = "expense-amount min-w-0 text-expense-amount font-bold wrap-anywhere";
       amount.textContent = money(item.amount);
       const date = document.createElement("time");
+      date.className = "shrink-0 text-label text-expense-secondary";
       date.dateTime = item.date;
       date.textContent = item.date.split("-").reverse().join(".");
       heading.append(amount, date);
       const category = document.createElement("p");
-      category.className = "expense-category";
+      category.className = "expense-category mt-2! text-expense-detail wrap-anywhere text-expense-secondary";
       category.textContent = item.category;
       row.append(heading, category);
       if (item.comment) {
         const comment = document.createElement("p");
-        comment.className = "expense-comment";
+        comment.className = "expense-comment mt-2! leading-normal wrap-anywhere whitespace-pre-wrap";
         comment.textContent = item.comment;
         row.append(comment);
       }
       const deleteButton = document.createElement("button");
       deleteButton.type = "button";
-      deleteButton.className = "expense-delete";
+      deleteButton.className = "expense-delete mt-2! min-h-12! w-full! min-w-11 rounded-md! border! border-solid! border-expense-delete-border! bg-surface-container! px-4! py-2! text-expense-delete! hover:bg-expense-delete-hover! min-[521px]:w-auto!";
       deleteButton.textContent = "Удалить";
       deleteButton.setAttribute("aria-label", `Удалить трату: ${money(item.amount)}, ${item.category}, ${date.textContent}`);
       deleteButton.addEventListener("click", () => {
