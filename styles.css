@@ -26,7 +26,6 @@ button:hover { background: #194e36; }
 .status { color: #356650; font-size: 14px; line-height: 1.5; }
 .status:not(:empty) { margin-top: 12px; }
 .status.failure { color: #a62a27; }
-.budget-forms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 20px; }
 .budget-form { min-width: 0; border-top: 1px solid #e4e9e4; padding-top: 16px; }
 .budget-form h3 { font-size: 16px; margin: 0 0 8px; }
 .budget-limit { margin-bottom: 14px; overflow-wrap: anywhere; }
@@ -72,7 +71,6 @@ dialog h2 { margin-bottom: 20px; }
 .dialog-actions button { flex: 1; min-width: 44px; margin-top: 0; padding: 12px; }
 [hidden] { display: none !important; }
 @media (max-width: 520px) {
-  .budget-forms { grid-template-columns: 1fr; }
   button { width: 100%; }
   .summary { flex-direction: column; }
   .total-box { text-align: left; width: 100%; }
