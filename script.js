@@ -226,10 +226,15 @@
     return `${String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} ₸`;
   }
 
+  // Читает целую сумму из цифр с пробелами между тысячами или без них.
+  function readAmount(trimmed) {
+    if (!/^-?(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(trimmed)) return NaN;
+    return Number(trimmed.replace(/[ \u00a0\u202f]/g, ""));
+  }
+
+  // Возвращает положительный целый лимит в безопасном диапазоне.
   function parseAmount(value) {
-    const trimmed = value.trim();
-    if (!/^(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(trimmed)) return null;
-    const amount = Number(trimmed.replace(/[ \u00a0\u202f]/g, ""));
+    const amount = readAmount(value.trim());
     return Number.isSafeInteger(amount) && amount > 0 ? amount : null;
   }
 
@@ -445,11 +450,21 @@
     feedbackStatus.textContent = "Спасибо, сообщение получено";
   });
 
+  // Проверяет форму и сохраняет трату.
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (!status.classList.contains("failure")) setStatus("");
-    const amount = parseAmount(amountInput.value);
-    setError(amountInput, amount === null ? "Введите положительную целую сумму, например 5 000, в безопасном диапазоне." : "");
+    const amountText = amountInput.value.trim();
+    const amount = readAmount(amountText);
+    if (amountText === "") {
+      setError(amountInput, "Введите сумму");
+    } else if (Number.isNaN(amount)) {
+      setError(amountInput, "Введите сумму в целых тенге, например 5 000");
+    } else if (!Number.isSafeInteger(amount) || amount <= 0) {
+      setError(amountInput, "Введите положительную целую сумму, например 5 000, в безопасном диапазоне.");
+    } else {
+      setError(amountInput, "");
+    }
     setError(dateInput, validDate(dateInput.value) ? "" : "Выберите корректную дату.");
     setError(categoryInput, categories.includes(categoryInput.value) ? "" : "Выберите категорию.");
     const invalid = form.querySelector('[aria-invalid="true"]');
