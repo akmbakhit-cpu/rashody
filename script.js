@@ -19,6 +19,7 @@
   const categoryInput = document.getElementById("category");
   const dateInput = document.getElementById("date");
   const commentInput = document.getElementById("comment");
+  let recheckExpenseFields = false;
   const status = document.getElementById("form-status");
   const feedbackForm = document.getElementById("feedback-form");
   const feedbackStatus = document.getElementById("feedback-status");
@@ -230,6 +231,20 @@
   function readAmount(trimmed) {
     if (!/^-?(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(trimmed)) return NaN;
     return Number(trimmed.replace(/[ \u00a0\u202f]/g, ""));
+  }
+
+  // Возвращает подсказку для пустой, неверной или выходящей за пределы суммы.
+  function expenseAmountError(amountText, amount) {
+    if (amountText === "") return "Введите сумму";
+    if (Number.isNaN(amount)) return "Введите сумму в целых тенге, например 5 000";
+    if (amount <= 0) return "Сумма должна быть больше 0 ₸";
+    if (amount > 10_000_000) return "Сумма должна быть не больше 10 000 000 ₸";
+    return "";
+  }
+
+  // Возвращает подсказку, если комментарий длиннее 200 символов.
+  function expenseCommentError(comment) {
+    return comment.length > 200 ? "Комментарий должен быть не длиннее 200 символов" : "";
   }
 
   // Возвращает положительный целый лимит в безопасном диапазоне.
@@ -450,6 +465,19 @@
     feedbackStatus.textContent = "Спасибо, сообщение получено";
   });
 
+  // Обновляет подсказку под суммой при вводе после ошибки отправки.
+  amountInput.addEventListener("input", () => {
+    if (!recheckExpenseFields) return;
+    const amountText = amountInput.value.trim();
+    setError(amountInput, expenseAmountError(amountText, readAmount(amountText)));
+  });
+
+  // Обновляет подсказку под комментарием при вводе после ошибки отправки.
+  commentInput.addEventListener("input", () => {
+    if (!recheckExpenseFields) return;
+    setError(commentInput, expenseCommentError(commentInput.value.trim()));
+  });
+
   // Проверяет форму и сохраняет трату.
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -457,26 +485,13 @@
     const amountText = amountInput.value.trim();
     const amount = readAmount(amountText);
     const comment = commentInput.value.trim();
-    if (amountText === "") {
-      setError(amountInput, "Введите сумму");
-    } else if (Number.isNaN(amount)) {
-      setError(amountInput, "Введите сумму в целых тенге, например 5 000");
-    } else if (amount <= 0) {
-      setError(amountInput, "Сумма должна быть больше 0 ₸");
-    } else if (amount > 10_000_000) {
-      setError(amountInput, "Сумма должна быть не больше 10 000 000 ₸");
-    } else {
-      setError(amountInput, "");
-    }
+    setError(amountInput, expenseAmountError(amountText, amount));
     setError(dateInput, validDate(dateInput.value) ? "" : "Выберите корректную дату.");
     setError(categoryInput, categories.includes(categoryInput.value) ? "" : "Выберите категорию.");
-    if (comment.length > 200) {
-      setError(commentInput, "Комментарий должен быть не длиннее 200 символов");
-    } else {
-      setError(commentInput, "");
-    }
+    setError(commentInput, expenseCommentError(comment));
     const invalid = form.querySelector('[aria-invalid="true"]');
     if (invalid) {
+      recheckExpenseFields = true;
       invalid.focus();
       return;
     }
@@ -494,6 +509,7 @@
       return;
     }
     expenses = next;
+    recheckExpenseFields = false;
     amountInput.value = "";
     commentInput.value = "";
     render();
