@@ -460,8 +460,10 @@
       setError(amountInput, "Введите сумму");
     } else if (Number.isNaN(amount)) {
       setError(amountInput, "Введите сумму в целых тенге, например 5 000");
-    } else if (!Number.isSafeInteger(amount) || amount <= 0) {
-      setError(amountInput, "Введите положительную целую сумму, например 5 000, в безопасном диапазоне.");
+    } else if (amount <= 0) {
+      setError(amountInput, "Сумма должна быть больше 0 ₸");
+    } else if (amount > 10_000_000) {
+      setError(amountInput, "Сумма должна быть не больше 10 000 000 ₸");
     } else {
       setError(amountInput, "");
     }
