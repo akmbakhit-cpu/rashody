@@ -456,6 +456,7 @@
     if (!status.classList.contains("failure")) setStatus("");
     const amountText = amountInput.value.trim();
     const amount = readAmount(amountText);
+    const comment = commentInput.value.trim();
     if (amountText === "") {
       setError(amountInput, "Введите сумму");
     } else if (Number.isNaN(amount)) {
@@ -469,6 +470,11 @@
     }
     setError(dateInput, validDate(dateInput.value) ? "" : "Выберите корректную дату.");
     setError(categoryInput, categories.includes(categoryInput.value) ? "" : "Выберите категорию.");
+    if (comment.length > 200) {
+      setError(commentInput, "Комментарий должен быть не длиннее 200 символов");
+    } else {
+      setError(commentInput, "");
+    }
     const invalid = form.querySelector('[aria-invalid="true"]');
     if (invalid) {
       invalid.focus();
@@ -480,7 +486,7 @@
       amountInput.focus();
       return;
     }
-    const next = [{ amount, category: categoryInput.value, date: dateInput.value, comment: commentInput.value.trim() }, ...expenses];
+    const next = [{ amount, category: categoryInput.value, date: dateInput.value, comment }, ...expenses];
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     } catch {

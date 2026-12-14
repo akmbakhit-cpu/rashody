@@ -106,7 +106,8 @@
           </div>
           <div class="min-w-0">
             <label for="comment">Комментарий <span>(необязательно)</span></label>
-            <textarea id="comment" name="comment" rows="2" placeholder="На что потратили?"></textarea>
+            <textarea id="comment" name="comment" rows="2" placeholder="На что потратили?" aria-describedby="comment-error"></textarea>
+            <p class="error" id="comment-error" aria-live="polite"></p>
           </div>
         </div>
         <button type="submit" class="min-w-11">Добавить</button>
