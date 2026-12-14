@@ -21,8 +21,6 @@
   const commentInput = document.getElementById("comment");
   let recheckExpenseFields = false;
   const status = document.getElementById("form-status");
-  const feedbackForm = document.getElementById("feedback-form");
-  const feedbackStatus = document.getElementById("feedback-status");
   const list = document.getElementById("expense-list");
   const deleteDialog = document.getElementById("delete-dialog");
   let pendingExpense = null;
@@ -464,13 +462,6 @@
     const nextFocus = buttons[Math.min(index, buttons.length - 1)] || amountInput;
     nextFocus.focus();
   }
-
-  // Очищает форму обратной связи и показывает сообщение под ней.
-  feedbackForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    feedbackForm.reset();
-    feedbackStatus.textContent = "Спасибо, сообщение получено";
-  });
 
   // Обновляет подсказку под суммой при вводе после ошибки отправки.
   amountInput.addEventListener("input", () => {
