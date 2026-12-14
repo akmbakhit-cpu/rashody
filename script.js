@@ -247,6 +247,13 @@
     return comment.length > 200 ? "Комментарий должен быть не длиннее 200 символов" : "";
   }
 
+  // Возвращает подсказку для неверной или будущей даты траты.
+  function expenseDateError(date) {
+    if (!validDate(date)) return "Выберите корректную дату.";
+    if (date > localDate()) return "Дата не может быть в будущем";
+    return "";
+  }
+
   // Возвращает положительный целый лимит в безопасном диапазоне.
   function parseAmount(value) {
     const amount = readAmount(value.trim());
@@ -478,6 +485,12 @@
     setError(commentInput, expenseCommentError(commentInput.value.trim()));
   });
 
+  // Обновляет подсказку под датой при вводе после ошибки отправки.
+  dateInput.addEventListener("input", () => {
+    if (!recheckExpenseFields) return;
+    setError(dateInput, expenseDateError(dateInput.value));
+  });
+
   // Проверяет форму и сохраняет трату.
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -486,7 +499,7 @@
     const amount = readAmount(amountText);
     const comment = commentInput.value.trim();
     setError(amountInput, expenseAmountError(amountText, amount));
-    setError(dateInput, validDate(dateInput.value) ? "" : "Выберите корректную дату.");
+    setError(dateInput, expenseDateError(dateInput.value));
     setError(categoryInput, categories.includes(categoryInput.value) ? "" : "Выберите категорию.");
     setError(commentInput, expenseCommentError(comment));
     const invalid = form.querySelector('[aria-invalid="true"]');
