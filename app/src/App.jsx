@@ -20,6 +20,10 @@ export default function App() {
     setSpends([...spends, newSpend])
   }
 
+  function deleteSpend(id) {
+    setSpends((spends) => spends.filter((spend) => spend.id !== id))
+  }
+
   return (
     <main className="mx-auto max-w-[760px] px-4 py-6 font-ui text-on-surface sm:px-6 sm:py-12">
       <h1 className="mb-6 text-display leading-tight font-bold tracking-display">
@@ -46,10 +50,12 @@ export default function App() {
           {spends.map((spend) => (
             <li key={spend.id}>
               <SpendCard
+                id={spend.id}
                 category={spend.category}
                 amount={spend.amount}
                 date={spend.date}
                 comment={spend.comment}
+                onDelete={deleteSpend}
               />
             </li>
           ))}

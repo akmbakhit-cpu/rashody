@@ -1,6 +1,6 @@
 import amountFormatter from '../amountFormatter.js'
 
-export default function SpendCard({ category, amount, date, comment = '' }) {
+export default function SpendCard({ id, category, amount, date, comment = '', onDelete }) {
   const displayAmount = Number.isFinite(amount) ? amountFormatter.format(amount) : ''
   const displayDate = date.split('-').reverse().join('.')
   const displayComment = comment.trim()
@@ -19,6 +19,13 @@ export default function SpendCard({ category, amount, date, comment = '' }) {
       {displayComment && (
         <p className="mt-2 text-body wrap-anywhere text-on-surface-variant">{displayComment}</p>
       )}
+      <button
+        type="button"
+        className="mt-4 min-h-11 rounded-lg border border-primary px-4 text-label font-semibold text-primary"
+        onClick={() => onDelete(id)}
+      >
+        Удалить
+      </button>
     </article>
   )
 }
