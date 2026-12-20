@@ -1,4 +1,4 @@
-const amountFormatter = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 })
+import amountFormatter from '../amountFormatter.js'
 
 export default function SpendCard({ category, amount, date, comment = '' }) {
   const displayAmount = Number.isFinite(amount) ? amountFormatter.format(amount) : ''
