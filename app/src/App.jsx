@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import AboutProject from './components/AboutProject.jsx'
 import ExpenseList from './components/ExpenseList.jsx'
 import ExpenseHeader from './components/ExpenseHeader.jsx'
-import { readExpenses } from './expenses.js'
+import SpendForm from './components/SpendForm.jsx'
+import { readExpenses, saveExpense } from './expenses.js'
 
 export default function App() {
-  const [savedExpenses] = useState(readExpenses)
+  const [savedExpenses, setSavedExpenses] = useState(readExpenses)
   const [now, setNow] = useState(() => new Date())
 
   useEffect(() => {
@@ -21,11 +22,20 @@ export default function App() {
     }
   }, [])
 
+  async function addExpense(expense) {
+    const result = await saveExpense(expense)
+    if (result.error) return result.error
+
+    setSavedExpenses(result.expenses)
+    return ''
+  }
+
   return (
     <div className="min-h-screen bg-surface font-ui text-body text-on-surface">
       <div className="mx-auto w-[calc(100%_-_32px)] max-w-[760px] pt-6 pb-6 min-[521px]:pt-12 lg:max-w-[960px]">
         <ExpenseHeader now={now} />
         <main className="grid grid-cols-1 gap-4 min-[521px]:gap-6">
+          <SpendForm now={now} onAdd={addExpense} canSave={savedExpenses !== null} />
           <ExpenseList savedExpenses={savedExpenses} now={now} />
           <AboutProject />
         </main>
