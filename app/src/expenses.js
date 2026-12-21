@@ -2,6 +2,8 @@ import amountFormatter from './amountFormatter.js'
 
 const storageKey = 'rashody.expenses.v1'
 const saveError = 'Не удалось сохранить трату. Проверьте доступ к хранилищу браузера и попробуйте ещё раз.'
+const readError = 'Не удалось прочитать сохранённые траты. Проверьте доступ к данным браузера.'
+const deleteError = 'Не удалось удалить трату. Проверьте доступ к хранилищу браузера и попробуйте ещё раз.'
 
 export const categories = ['Еда', 'Транспорт', 'Дом', 'Другое']
 
@@ -43,18 +45,24 @@ export function readExpenses() {
       monthlyTotals.set(month, total)
     }
 
-    // Номер с конца списка сохраняется при добавлении новой записи в начало.
-    return expenses.map((expense, index) => ({ key: `saved-${expenses.length - index}`, expense }))
+    return expenses.map((expense, index) => ({ key: expenses.length - index, expense }))
   } catch {
     return null
   }
 }
 
-function writeExpense(expense) {
+function serializeExpenses(entries) {
+  return JSON.stringify(entries.map(({ expense }) => expense))
+}
+
+function persistExpenses(expenses) {
+  localStorage.setItem(storageKey, serializeExpenses(expenses))
+  return { expenses }
+}
+
+function writeExpense(expense, currentExpenses) {
   const savedExpenses = readExpenses()
-  if (savedExpenses === null) {
-    return { error: 'Не удалось прочитать сохранённые траты. Проверьте доступ к данным браузера.' }
-  }
+  if (savedExpenses === null || currentExpenses === null) return { error: readError }
 
   const month = expense.date.slice(0, 7)
   const total = savedExpenses.reduce((sum, entry) => (
@@ -62,20 +70,42 @@ function writeExpense(expense) {
   ), expense.amount)
   if (!Number.isSafeInteger(total)) return { error: 'Итог за месяц слишком велик для сохранения.' }
 
-  const expenses = [{ key: `saved-${savedExpenses.length + 1}`, expense }, ...savedExpenses]
-  localStorage.setItem(storageKey, JSON.stringify(expenses.map((entry) => entry.expense)))
-
-  return { expenses }
+  const highestKey = currentExpenses[0]?.key ?? 0
+  const entries = serializeExpenses(savedExpenses) === serializeExpenses(currentExpenses)
+    ? currentExpenses
+    : savedExpenses.map((entry) => ({ ...entry, key: highestKey + entry.key }))
+  const key = (entries[0]?.key ?? 0) + 1
+  return persistExpenses([{ key, expense }, ...entries])
 }
 
-export async function saveExpense(expense) {
-  try {
-    // Очерёдность записи защищает от потери трат при добавлении в двух вкладках.
-    if (navigator.locks) return await navigator.locks.request(storageKey, () => writeExpense(expense))
-    return writeExpense(expense)
-  } catch {
-    return { error: saveError }
+function removeExpense(key, currentExpenses) {
+  const savedExpenses = readExpenses()
+  if (savedExpenses === null || currentExpenses === null) return { error: readError }
+  if (serializeExpenses(savedExpenses) !== serializeExpenses(currentExpenses)) {
+    return { error: 'Список трат изменился в другой вкладке. Обновите страницу и попробуйте ещё раз.' }
   }
+
+  const expenses = currentExpenses.filter((entry) => entry.key !== key)
+  if (expenses.length === currentExpenses.length) return { error: deleteError }
+  return persistExpenses(expenses)
+}
+
+async function updateExpenses(update, error) {
+  try {
+    // Добавление и удаление используют одну очередь записи для всех вкладок.
+    if (navigator.locks) return await navigator.locks.request(storageKey, () => update())
+    return update()
+  } catch {
+    return { error }
+  }
+}
+
+export function saveExpense(expense, currentExpenses) {
+  return updateExpenses(() => writeExpense(expense, currentExpenses), saveError)
+}
+
+export function deleteExpense(key, currentExpenses) {
+  return updateExpenses(() => removeExpense(key, currentExpenses), deleteError)
 }
 
 export function formatAmount(amount) {

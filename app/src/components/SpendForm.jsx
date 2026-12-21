@@ -40,7 +40,7 @@ function getErrors(values, today) {
   return errors
 }
 
-export default function SpendForm({ now, onAdd, canSave }) {
+export default function SpendForm({ now, onAdd, canSave, triggerRef }) {
   const [open, setOpen] = useState(false)
   const [values, setValues] = useState({ amount: '', category: categories[0], date: null, comment: '' })
   const [submitted, setSubmitted] = useState(false)
@@ -97,6 +97,7 @@ export default function SpendForm({ now, onAdd, canSave }) {
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button
+          ref={triggerRef}
           type="button"
           className={`${buttonClass} justify-self-start font-semibold hover:bg-primary-hover active:bg-primary-pressed`}
           disabled={!canSave}

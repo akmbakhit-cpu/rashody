@@ -1,6 +1,8 @@
 import { formatAmount } from '../expenses.js'
+import { Button } from './ui/button.jsx'
 
-export default function SpendCard({ category, amount, date, comment }) {
+export default function SpendCard({ expense, deleteButtonId, onDelete }) {
+  const { category, amount, date, comment } = expense
   const displayDate = date.split('-').reverse().join('.')
   const displayComment = comment.trim()
 
@@ -12,6 +14,18 @@ export default function SpendCard({ category, amount, date, comment }) {
       </div>
       <p className="mt-2 text-expense-detail text-expense-secondary">{category}</p>
       {displayComment && <p className="mt-2 wrap-anywhere whitespace-pre-wrap">{displayComment}</p>}
+      <div className="mt-2 flex justify-end">
+        <Button
+          id={deleteButtonId}
+          type="button"
+          variant="outline"
+          className="min-h-11 min-w-11 px-4 font-semibold text-primary focus-visible:ring-primary"
+          aria-label={`Удалить трату ${formatAmount(amount)}, ${category}, ${displayDate}`}
+          onClick={onDelete}
+        >
+          Удалить
+        </Button>
+      </div>
     </li>
   )
 }
