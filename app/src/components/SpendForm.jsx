@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { categories, formatLocalDate, validDate } from '../expenses.js'
+import { categories, formatLocalDate, readAmount, validDate } from '../expenses.js'
 import { Button } from './ui/button.jsx'
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from './ui/dialog.jsx'
 import { Input } from './ui/input.jsx'
@@ -14,11 +14,6 @@ const fields = [
 
 const fieldClass = 'min-h-11 w-full min-w-0 rounded-lg border border-on-surface-variant bg-surface-container px-3 text-body focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 aria-invalid:border-primary'
 const buttonClass = 'min-h-11 min-w-11 px-4 focus-visible:ring-primary'
-
-function readAmount(text) {
-  if (!/^-?(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(text)) return NaN
-  return Number(text.replace(/[ \u00a0\u202f]/g, ''))
-}
 
 function getErrors(values, today) {
   const errors = {}

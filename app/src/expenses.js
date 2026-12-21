@@ -23,6 +23,27 @@ export function formatLocalDate(date) {
   return `${year}-${month}-${day}`
 }
 
+export function readAmount(text) {
+  if (!/^-?(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(text)) return NaN
+  return Number(text.replace(/[ \u00a0\u202f]/g, ''))
+}
+
+export function getMonthTotals(savedExpenses, month) {
+  if (savedExpenses === null) return null
+
+  const totals = new Map(categories.map((category) => [category, 0]))
+  let total = 0
+
+  for (const { expense } of savedExpenses) {
+    if (!expense.date.startsWith(month)) continue
+
+    total += expense.amount
+    totals.set(expense.category, totals.get(expense.category) + expense.amount)
+  }
+
+  return { total, totals }
+}
+
 export function readExpenses() {
   try {
     const saved = localStorage.getItem(storageKey)

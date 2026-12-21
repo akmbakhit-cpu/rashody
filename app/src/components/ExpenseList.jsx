@@ -6,26 +6,10 @@ import { Card } from './ui/card.jsx'
 
 const monthFormatter = new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric' })
 
-function getMonthTotals(savedExpenses, now) {
-  const month = `${String(now.getFullYear()).padStart(4, '0')}-${String(now.getMonth() + 1).padStart(2, '0')}`
-  const totals = new Map(categories.map((category) => [category, 0]))
-  let total = 0
-
-  for (const { expense } of savedExpenses) {
-    if (!expense.date.startsWith(month)) continue
-
-    total += expense.amount
-    totals.set(expense.category, totals.get(expense.category) + expense.amount)
-  }
-
-  return { total, totals }
-}
-
-export default function ExpenseList({ savedExpenses, now, onDelete, addButtonRef }) {
+export default function ExpenseList({ savedExpenses, monthTotals, now, onDelete, addButtonRef }) {
   const [selectedKey, setSelectedKey] = useState(null)
   const returnFocusRef = useRef(null)
   const listId = useId()
-  const { total, totals } = getMonthTotals(savedExpenses ?? [], now)
 
   function deleteButtonId(key) {
     return `${listId}-delete-${key}`
@@ -62,7 +46,7 @@ export default function ExpenseList({ savedExpenses, now, onDelete, addButtonRef
           <div className="min-w-0 wrap-anywhere min-[521px]:text-right">
             <p className="text-label text-expense-secondary">За {monthFormatter.format(now)}</p>
             <p className="mt-1 text-expense-total-size font-bold text-expense-total" aria-live="polite">
-              {savedExpenses === null ? 'Нет данных' : formatAmount(total)}
+              {monthTotals === null ? 'Нет данных' : formatAmount(monthTotals.total)}
             </p>
           </div>
         </div>
@@ -73,7 +57,7 @@ export default function ExpenseList({ savedExpenses, now, onDelete, addButtonRef
               <div key={category} className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-4 py-2">
                 <dt className="wrap-anywhere text-expense-secondary">{category}</dt>
                 <dd className="text-right font-semibold wrap-anywhere">
-                  {savedExpenses === null ? 'Нет данных' : formatAmount(totals.get(category))}
+                  {monthTotals === null ? 'Нет данных' : formatAmount(monthTotals.totals.get(category))}
                 </dd>
               </div>
             ))}
