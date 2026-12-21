@@ -94,7 +94,8 @@ export default function SpendForm({ now, onAdd, canSave, triggerRef }) {
         <Button
           ref={triggerRef}
           type="button"
-          className={`${buttonClass} justify-self-start font-semibold hover:bg-primary-hover active:bg-primary-pressed`}
+          size="xl"
+          className="min-w-11 justify-self-start font-semibold hover:bg-primary-hover active:bg-primary-pressed focus-visible:ring-primary"
           disabled={!canSave}
         >
           Добавить трату
