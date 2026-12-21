@@ -3,6 +3,7 @@ import AboutProject from './components/AboutProject.jsx'
 import BudgetCard from './components/BudgetCard.jsx'
 import ExpenseList from './components/ExpenseList.jsx'
 import ExpenseHeader from './components/ExpenseHeader.jsx'
+import MonthlyReport from './components/MonthlyReport.jsx'
 import SpendForm from './components/SpendForm.jsx'
 import { readBudgets, saveBudget } from './budgets.js'
 import { deleteExpense, formatLocalDate, getMonthTotals, readExpenses, saveExpense } from './expenses.js'
@@ -14,6 +15,10 @@ export default function App() {
   const addButtonRef = useRef(null)
   const month = formatLocalDate(now).slice(0, 7)
   const monthTotals = getMonthTotals(savedExpenses, month)
+  const previousMonth = new Date(now)
+  previousMonth.setDate(1)
+  previousMonth.setMonth(previousMonth.getMonth() - 1)
+  const previousTotals = getMonthTotals(savedExpenses, formatLocalDate(previousMonth).slice(0, 7))
 
   useEffect(() => {
     const updateTime = () => setNow(new Date())
@@ -66,7 +71,8 @@ export default function App() {
             monthTotals={monthTotals}
             onSave={saveCategoryBudget}
           />
-          <div className="min-w-0 lg:col-start-2 lg:row-start-2">
+          <div className="grid min-w-0 gap-4 min-[521px]:gap-6 lg:col-start-2 lg:row-start-2">
+            <MonthlyReport now={now} monthTotals={monthTotals} previousMonth={previousMonth} previousTotals={previousTotals} />
             <ExpenseList savedExpenses={savedExpenses} monthTotals={monthTotals} now={now} onDelete={removeExpense} addButtonRef={addButtonRef} />
           </div>
           <div className="min-w-0 lg:col-span-2">
